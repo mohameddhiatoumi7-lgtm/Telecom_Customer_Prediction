@@ -1,9 +1,4 @@
-﻿venv/
-.venv/
 __pycache__/
-.pytest_cache/
-mlruns/
-mlartifacts/
 *.pyc
-*.swp
-*.save
+.venv/
+venv/
