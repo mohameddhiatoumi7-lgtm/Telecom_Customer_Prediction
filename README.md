@@ -144,7 +144,8 @@ git clone https://github.com/<votre-compte>/machine-learning-project.git
 cd machine-learning-project
 python -m venv .venv
 source .venv/bin/activate          # Windows : .venv\Scripts\activate
-pip install flask scikit-learn xgboost imbalanced-learn pandas numpy openpyxl
+pip install -r requirements.txt
+python train_model.py   # optionnel : régénère savedmodel.sav
 python deploy.py
 ```
 
@@ -166,6 +167,8 @@ Le script recrée le même découpage (`random_state=42`), entraîne les modèle
 machine-learning-project/
 ├── deploy.py                       # Application Flask (routes et prédiction)
 ├── savedmodel.sav                  # Modèle Random Forest sérialisé
+├── train_model.py                  # Entraînement et sauvegarde du modèle
+├── requirements.txt                # Dépendances Python
 ├── machine_learning_churn-2.ipynb  # Analyse exploratoire, modélisation, comparaison
 ├── data.xlsx                       # Jeu de données (3 333 clients)
 ├── scripts/

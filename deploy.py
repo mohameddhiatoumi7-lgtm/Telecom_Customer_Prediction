@@ -4,8 +4,15 @@ import traceback
 
 app = Flask(__name__)
 
+# Tarifs par minute (charge = minutes x tarif), tels que dans le jeu de données
+RATE_DAY = 0.17
+RATE_EVE = 0.085
+RATE_NIGHT = 0.045
+RATE_INTL = 0.27
+
 # Charger le modèle
-model = pickle.load(open('savedmodel.sav', 'rb'))
+with open('savedmodel.sav', 'rb') as f:
+    model = pickle.load(f)
 
 @app.route('/')
 def home():
@@ -74,22 +81,29 @@ def predict():
         Total_intl_calls = float(request.form.get('Total_intl_calls', 0))
         Customer_service_calls = float(request.form.get('Customer_service_calls', 0))
 
-        # Préparer les features pour la prédiction
+        # Le modèle a été entraîné sur les charges, pas sur les minutes :
+        # on convertit les minutes saisies avec les tarifs du jeu de données.
+        Total_day_charge = round(Total_day_minutes * RATE_DAY, 2)
+        Total_eve_charge = round(Total_eve_minutes * RATE_EVE, 2)
+        Total_night_charge = round(Total_night_minutes * RATE_NIGHT, 2)
+        Total_intl_charge = round(Total_intl_minutes * RATE_INTL, 2)
+
+        # Ordre identique à FEATURES dans train_model.py
         features = [[
             Account_length, International_plan, Voice_mail_plan,
-            Number_vmail_messages, Total_day_minutes, Total_day_calls,
-            Total_eve_minutes, Total_eve_calls, Total_night_minutes,
-            Total_night_calls, Total_intl_minutes, Total_intl_calls,
+            Number_vmail_messages, Total_day_calls, Total_day_charge,
+            Total_eve_calls, Total_eve_charge, Total_night_calls,
+            Total_night_charge, Total_intl_calls, Total_intl_charge,
             Customer_service_calls
         ]]
-        
-        
+
         print(f"Features utilisées pour la prédiction : {features}")
 
         # Effectuer la prédiction
-        prediction = model.predict(features)[0]
-        print(f"Résultat de la prédiction : {prediction}")
-        return render_template('result.html', result=prediction)
+        prediction = int(model.predict(features)[0])
+        probability = float(model.predict_proba(features)[0][1])
+        print(f"Résultat de la prédiction : {prediction} (probabilité de churn : {probability:.2%})")
+        return render_template('result.html', result=prediction, probability=round(probability * 100, 1))
 
     except Exception as e:
         print(f"Erreur lors de la prédiction : {e}")
