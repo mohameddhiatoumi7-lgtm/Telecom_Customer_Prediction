@@ -178,11 +178,5 @@ machine-learning-project/
 ```
 
 
----
 
-## 👤 Auteur
-
-**[Votre nom]** · [LinkedIn] · [Email]
-
----
 
